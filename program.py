@@ -2,6 +2,7 @@ import os
 import sys
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
+import shutil
 
 import customtkinter as ctk
 from tkinter import messagebox
@@ -101,7 +102,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
         ctk.set_default_color_theme("blue")
 
         self.title("Dates by Leyazar")
-        self.geometry("900x640")
+        self.geometry("1200x800")
         self.minsize(820, 560)
 
         os.makedirs(INPUT_FOLDER, exist_ok=True)
@@ -199,6 +200,8 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
             side="left", padx=4, pady=12)
         ctk.CTkButton(bar, text="🔄 Обновить", width=110,
                       command=self.refresh_count).pack(side="left", padx=4)
+        ctk.CTkButton(bar, text="📤 Копировать output", width=170,
+                      command=self.copy_output).pack(side="left", padx=4)
 
         ctk.CTkButton(bar, text="🗑 Очистить папки", width=110,
                       fg_color="#a83232", hover_color="#822626",
@@ -210,6 +213,25 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
                       command=self.run).pack(side="right", padx=12, pady=12)
 
     # ----- действия -----
+    def copy_output(self):
+        dialog = ctk.CTkInputDialog(
+            title="Копировать output",
+            text="Введи путь, куда скопировать папку output:")
+        dest = dialog.get_input()
+        if not dest:
+            return
+        dest = dest.strip().strip('"')
+        if not os.path.isdir(dest):
+            self.log(f"✗ Путь не найден: {dest}")
+            return
+        target = os.path.join(dest, "output")
+        try:
+            shutil.copytree(OUTPUT_FOLDER, target, dirs_exist_ok=True)
+            self.log(f"Папка output скопирована в: {target}")
+        except Exception as e:
+            self.log(f"✗ Ошибка копирования: {e}")
+
+
     def log(self, msg):
         self.log_box.configure(state="normal")
         self.log_box.insert("end", msg + "\n")
